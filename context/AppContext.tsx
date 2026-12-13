@@ -1,6 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { whatsappLink } from '@/lib/contact';
+import type { Site } from '@/lib/site';
 
 type Language = 'es' | 'en';
 type Theme = 'light' | 'dark';
@@ -11,6 +13,10 @@ interface AppContextProps {
   theme: Theme;
   toggleTheme: () => void;
   t: (key: string, section?: string) => string;
+  /** What SAVEVA edits in Roomleo. */
+  site: Site;
+  /** A WhatsApp link to SAVEVA. */
+  whatsapp: (text?: string) => string;
 }
 
 const AppContext = createContext<AppContextProps | undefined>(undefined);
@@ -24,6 +30,7 @@ const dictionaries = {
       stayStudy: 'Stay & Study',
       about: 'Nosotros',
       experiences: 'Experiencias',
+      gallery: 'Galería',
       booking: 'Reservas',
       contact: 'Contacto',
       map: 'Mapa',
@@ -211,6 +218,7 @@ const dictionaries = {
       stayStudy: 'Stay & Study',
       about: 'About Us',
       experiences: 'Experiences',
+      gallery: 'Gallery',
       booking: 'Booking',
       contact: 'Contact',
       map: 'Map',
@@ -392,7 +400,7 @@ const dictionaries = {
   },
 };
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({ site, children }: { site: Site; children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>('es');
   const [theme, setTheme] = useState<Theme>('light');
   const [mounted, setMounted] = useState(false);
@@ -438,6 +446,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const t = (key: string, section?: string): string => {
+    const own = section === 'home' ? site.home[language][key as keyof Site['home'][Language]] : undefined;
+    if (own) return own;
+
     const dict = dictionaries[language];
     if (section && (dict as any)[section] && (dict as any)[section][key]) {
       return (dict as any)[section][key];
@@ -459,6 +470,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         theme,
         toggleTheme: handleToggleTheme,
         t,
+        site,
+        whatsapp: (text) => whatsappLink(site.contact.whatsapp, text),
       }}
     >
       <div className={mounted ? '' : 'invisible'}>

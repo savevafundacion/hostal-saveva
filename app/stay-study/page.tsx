@@ -7,7 +7,7 @@ import MainLayout from '@/components/MainLayout';
 import { Wifi, BookOpen, Star, Sparkles, Send, Coffee, Calendar, Landmark } from 'lucide-react';
 
 export default function StayStudyPage() {
-  const { t, language } = useApp();
+  const { t, language, whatsapp } = useApp();
 
   const benefits = [
     t('benefit1', 'stay_study'),
@@ -71,7 +71,7 @@ export default function StayStudyPage() {
             {/* CTA action trigger */}
             <div className="pt-4">
               <a
-                href={`https://wa.me/573332627268?text=${encodeURIComponent(waText)}`}
+                href={whatsapp(waText)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center space-x-2 bg-saveva-green hover:bg-saveva-green/95 text-white font-display font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all active:translate-y-0"
@@ -126,7 +126,7 @@ export default function StayStudyPage() {
               </div>
               <div className="pt-6">
                 <a
-                  href={`https://wa.me/573332627268?text=${encodeURIComponent('Hola SAVEVA! 🐦 Me interesa cotizar tarifas semanales de Stay & Study.')}`}
+                  href={whatsapp('Hola SAVEVA! 🐦 Me interesa cotizar tarifas semanales de Stay & Study.')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block text-center w-full py-3.5 border border-saveva-blue hover:bg-saveva-blue/5 text-saveva-blue dark:border-white/20 dark:text-white dark:hover:bg-white/10 rounded-xl text-xs font-bold transition-all"
@@ -153,7 +153,7 @@ export default function StayStudyPage() {
               </div>
               <div className="pt-6">
                 <a
-                  href={`https://wa.me/573332627268?text=${encodeURIComponent('Hola SAVEVA! 🐦 Me interesa aplicar a las tarifas mensuales de Stay & Study.')}`}
+                  href={whatsapp('Hola SAVEVA! 🐦 Me interesa aplicar a las tarifas mensuales de Stay & Study.')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block text-center w-full py-3.5 bg-saveva-orange hover:bg-saveva-orange/95 text-white rounded-xl text-xs font-bold transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-saveva-orange"

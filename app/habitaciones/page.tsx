@@ -7,17 +7,19 @@ import { useApp } from '@/context/AppContext';
 import MainLayout from '@/components/MainLayout';
 import BookingSearchBar from '@/components/BookingSearchBar';
 import { Check, MessageSquare, MessageCircle, Wifi, Coffee, Sparkles, Utensils, Award, Users, ArrowRight } from 'lucide-react';
-import { BOOKING_URL, whatsappLink, unitInquiryText } from '@/lib/contact';
-
-type Lang = 'es' | 'en';
-type Text = Record<Lang, string>;
+import { BOOKING_URL, unitInquiryText } from '@/lib/contact';
+import type { Lang, Room, Text } from '@/lib/site';
 
 interface RoomType {
   id: string;
+  /** Its number in Roomleo, which stays the same when they rename it. */
+  roomleoId?: number;
   /** Same name Roomleo shows on its results page, so guests recognise it there. */
   name: Text;
   occupancy: Text;
   features: Record<Lang, string[]>;
+  /** SAVEVA's own words from Roomleo, instead of the features. */
+  description?: Partial<Text>;
   image: string;
   /** Rooms 9 & 10: also sold whole as apartaestudios. */
   alsoStudio?: boolean;
@@ -28,6 +30,7 @@ interface RoomType {
 const roomTypes: RoomType[] = [
   {
     id: 'compartida-4',
+    roomleoId: 31,
     name: { es: 'Habitación Compartida (4 Camas)', en: 'Shared Room (4 Beds)' },
     occupancy: { es: '1 huésped por cama', en: '1 guest per bed' },
     features: {
@@ -39,6 +42,7 @@ const roomTypes: RoomType[] = [
   },
   {
     id: 'compartida-6',
+    roomleoId: 32,
     name: { es: 'Habitación Compartida (6 Camas)', en: 'Shared Room (6 Beds)' },
     occupancy: { es: '1 huésped por cama', en: '1 guest per bed' },
     features: {
@@ -49,6 +53,7 @@ const roomTypes: RoomType[] = [
   },
   {
     id: 'individual',
+    roomleoId: 40,
     name: { es: 'Habitación Individual', en: 'Single Room' },
     occupancy: { es: 'Habitación privada · 1 huésped', en: 'Private room · 1 guest' },
     features: {
@@ -59,6 +64,7 @@ const roomTypes: RoomType[] = [
   },
   {
     id: 'individual-ensuite',
+    roomleoId: 34,
     name: { es: 'Habitación Individual Ensuite', en: 'Single Room Ensuite' },
     occupancy: { es: 'Habitación privada · 1 huésped', en: 'Private room · 1 guest' },
     features: {
@@ -69,6 +75,7 @@ const roomTypes: RoomType[] = [
   },
   {
     id: 'doble-ensuite',
+    roomleoId: 41,
     name: { es: 'Habitación Doble Ensuite', en: 'Double Room Ensuite' },
     occupancy: { es: 'Habitación privada · hasta 2 huéspedes', en: 'Private room · up to 2 guests' },
     features: {
@@ -79,6 +86,7 @@ const roomTypes: RoomType[] = [
   },
   {
     id: 'apartaestudio',
+    roomleoId: 130,
     name: { es: 'Apartaestudio (4 personas)', en: 'Studio Apartment (4 people)' },
     occupancy: { es: 'Privado · hasta 4 huéspedes', en: 'Private · up to 4 guests' },
     features: {
@@ -90,8 +98,38 @@ const roomTypes: RoomType[] = [
   },
 ];
 
+/**
+ * The rooms as SAVEVA keeps them in Roomleo. Room words there are Spanish only, so English keeps the
+ * ones above; a room with no photo in either place waits until it has one.
+ */
+function fromRoomleo(rooms: Room[]): RoomType[] {
+  return rooms.flatMap((room) => {
+    const ours = roomTypes.find((type) => type.roomleoId === room.id);
+    const image = room.photos[0] ?? ours?.image;
+    if (!image) return [];
+
+    const many = room.guests > 1;
+    return [{
+      ...ours,
+      id: ours?.id ?? `habitacion-${room.id}`,
+      name: { es: room.name, en: ours?.name.en ?? room.name },
+      occupancy: room.dorm
+        ? { es: '1 huésped por cama', en: '1 guest per bed' }
+        : {
+            es: `${ours?.detailsHref ? 'Privado' : 'Habitación privada'} · ${many ? `hasta ${room.guests} huéspedes` : '1 huésped'}`,
+            en: `${ours?.detailsHref ? 'Private' : 'Private room'} · ${many ? `up to ${room.guests} guests` : '1 guest'}`,
+          },
+      features: ours?.features ?? { es: [], en: [] },
+      description: room.description ? { es: room.description, ...(!ours && { en: room.description }) } : undefined,
+      image,
+    }];
+  });
+}
+
 function RoomTypeCard({ room, language }: { room: RoomType; language: Lang }) {
+  const { whatsapp } = useApp();
   const es = language === 'es';
+  const description = room.description?.[language];
   return (
     <div id={room.id} className="bg-white dark:bg-saveva-carddark rounded-3xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all group flex flex-col scroll-mt-28">
       <div className="relative h-56 overflow-hidden">
@@ -111,14 +149,18 @@ function RoomTypeCard({ room, language }: { room: RoomType; language: Lang }) {
             {room.occupancy[language]}
           </p>
         </div>
-        <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
-          {room.features[language].map((f) => (
-            <li key={f} className="flex items-start gap-2">
-              <Check className="w-4 h-4 text-saveva-green shrink-0 mt-0.5" />
-              {f}
-            </li>
-          ))}
-        </ul>
+        {description ? (
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">{description}</p>
+        ) : (
+          <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            {room.features[language].map((f) => (
+              <li key={f} className="flex items-start gap-2">
+                <Check className="w-4 h-4 text-saveva-green shrink-0 mt-0.5" />
+                {f}
+              </li>
+            ))}
+          </ul>
+        )}
         {room.alsoStudio && (
           <Link href="/apartaestudios" className="inline-flex items-center gap-1 text-xs font-semibold text-saveva-blue dark:text-saveva-celeste hover:text-saveva-orange underline underline-offset-2">
             {es ? '¿Viajas en familia o grupo? Reserva el apartaestudio completo' : 'Travelling as a family or group? Book the whole studio'}
@@ -127,7 +169,7 @@ function RoomTypeCard({ room, language }: { room: RoomType; language: Lang }) {
         )}
         <div className="mt-auto pt-2 space-y-2">
           <a
-            href={whatsappLink(unitInquiryText(es ? `la ${room.name.es}` : `the ${room.name.en}`, language))}
+            href={whatsapp(unitInquiryText(es ? `la ${room.name.es}` : `the ${room.name.en}`, language))}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-1.5 w-full text-xs font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-[#25D366] hover:text-[#1da851] rounded-xl py-2.5 transition-colors"
@@ -159,7 +201,8 @@ function RoomTypeCard({ room, language }: { room: RoomType; language: Lang }) {
 }
 
 export default function HabitacionesPage() {
-  const { t, language } = useApp();
+  const { t, language, site } = useApp();
+  const rooms = site.rooms ? fromRoomleo(site.rooms) : roomTypes;
   const es = language === 'es';
 
   const amenities = [
@@ -196,7 +239,7 @@ export default function HabitacionesPage() {
 
         {/* Room types */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16 relative z-20">
-          {roomTypes.map((room) => (
+          {rooms.map((room) => (
             <RoomTypeCard key={room.id} room={room} language={language} />
           ))}
         </div>

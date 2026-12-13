@@ -3,11 +3,13 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Mail, MapPin, Phone, Instagram, ArrowUpRight } from 'lucide-react';
+import { Facebook, Mail, MapPin, MessageCircle, Phone, Instagram, ArrowUpRight } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import { instagramHandle, separatePhone } from '@/lib/contact';
 
 export default function Footer() {
-  const { t } = useApp();
+  const { t, site, whatsapp } = useApp();
+  const phone = separatePhone(site.contact);
 
   return (
     <footer id="main-footer" className="bg-saveva-logobg text-slate-600 pt-16 pb-8 border-t border-slate-200 relative z-20">
@@ -87,6 +89,12 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/galeria" className="hover:text-saveva-orange transition-colors flex items-center group">
+                  <span className="mr-1 opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                  {t('gallery', 'nav')}
+                </Link>
+              </li>
+              <li>
                 <Link href="/mapa" className="hover:text-saveva-orange transition-colors flex items-center group">
                   <span className="mr-1 opacity-0 group-hover:opacity-100 transition-opacity">→</span>
                   {t('map', 'nav')}
@@ -117,32 +125,53 @@ export default function Footer() {
                 <MapPin className="w-5 h-5 text-saveva-green shrink-0 mt-0.5" />
                 <span>Laureles Estadio, Medellín, Colombia</span>
               </li>
+              {phone && (
+                <li>
+                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="flex items-center space-x-2 hover:text-saveva-orange transition-colors">
+                    <Phone className="w-5 h-5 text-saveva-blue dark:text-saveva-celeste shrink-0" />
+                    <span>{phone}</span>
+                  </a>
+                </li>
+              )}
               <li>
                 <a
-                  href="https://wa.me/573332627268"
+                  href={whatsapp()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center space-x-2 hover:text-saveva-orange transition-colors"
                 >
-                  <Phone className="w-5 h-5 text-saveva-orange shrink-0" />
-                  <span>+57 333 2627268</span>
+                  <MessageCircle className="w-5 h-5 text-saveva-orange shrink-0" />
+                  <span>{site.contact.whatsapp}</span>
                 </a>
               </li>
               <li className="flex items-center space-x-2">
                 <Mail className="w-5 h-5 text-saveva-celeste shrink-0" />
-                <span className="break-all">fundacion.saveva@gmail.com</span>
+                <span className="break-all">{site.contact.email}</span>
               </li>
               <li>
                 <a
-                  href="https://instagram.com/hostalsaveva"
+                  href={site.contact.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center space-x-2 hover:text-saveva-orange transition-colors"
                 >
                   <Instagram className="w-5 h-5 text-pink-500 shrink-0" />
-                  <span>@hostalsaveva</span>
+                  <span>{instagramHandle(site.contact.instagram)}</span>
                 </a>
               </li>
+              {site.contact.facebook && (
+                <li>
+                  <a
+                    href={site.contact.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center space-x-2 hover:text-saveva-orange transition-colors"
+                  >
+                    <Facebook className="w-5 h-5 text-blue-600 shrink-0" />
+                    <span>Facebook</span>
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -155,7 +184,7 @@ export default function Footer() {
           </div>
           <div className="flex space-x-6">
             <a
-              href="https://instagram.com/hostalsaveva"
+              href={site.contact.instagram}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white transition-colors flex items-center space-x-1"
@@ -164,7 +193,7 @@ export default function Footer() {
               <ArrowUpRight className="w-3 h-3" />
             </a>
             <a
-              href="https://wa.me/573332627268"
+              href={whatsapp()}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white transition-colors flex items-center space-x-1"

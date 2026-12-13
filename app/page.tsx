@@ -6,9 +6,11 @@ import Image from 'next/image';
 import { ArrowRight, Compass, Users, Map, Coffee, Check, Shield } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import MainLayout from '@/components/MainLayout';
+import { instagramHandle } from '@/lib/contact';
 
 export default function Home() {
-  const { t, language } = useApp();
+  const { t, language, site, whatsapp } = useApp();
+  const about = site.about[language] ?? [t('aboutDesc1', 'home'), t('aboutDesc2', 'home')];
 
   return (
     <MainLayout>
@@ -17,8 +19,8 @@ export default function Home() {
         {/* Background Image with elegant overlay */}
         <div className="absolute inset-0 z-0">
           <Image
-            src="/hero-saveva-house.jpg"
-            alt="Fachada del Hostal SAVEVA en Laureles Estadio, Medellín"
+            src={site.hero}
+            alt="Hostal SAVEVA en Laureles Estadio, Medellín"
             fill
             priority
             className="object-cover opacity-60 scale-105 animate-float"
@@ -87,12 +89,14 @@ export default function Home() {
               {t('aboutTitle', 'home')}
             </h2>
             <div className="w-16 h-1 bg-saveva-orange mx-auto mb-6"></div>
-            <p className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-4 font-medium">
-              {t('aboutDesc1', 'home')}
-            </p>
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              {t('aboutDesc2', 'home')}
-            </p>
+            {about.map((paragraph, i) => (
+              <p
+                key={i}
+                className={`whitespace-pre-line leading-relaxed ${i === 0 ? 'text-lg text-slate-700 dark:text-slate-300 font-medium' : 'mt-4 text-slate-600 dark:text-slate-400'}`}
+              >
+                {paragraph}
+              </p>
+            ))}
           </div>
 
           {/* Three core pillars visual bento */}
@@ -374,7 +378,7 @@ export default function Home() {
             {t('instagramTitle', 'home')}
           </h2>
           <p className="text-slate-600 dark:text-slate-400 text-sm mb-8 font-mono">
-            {t('instagramSub', 'home')} <span className="text-saveva-orange font-bold">@hostalsaveva</span>
+            {t('instagramSub', 'home')} <span className="text-saveva-orange font-bold">{instagramHandle(site.contact.instagram)}</span>
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -382,7 +386,7 @@ export default function Home() {
               return (
                 <a
                   key={i}
-                  href="https://instagram.com/hostalsaveva"
+                  href={site.contact.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="relative group block aspect-square rounded-2xl overflow-hidden shadow-sm"
@@ -402,7 +406,7 @@ export default function Home() {
                       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                       <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                     </svg>
-                    <span className="text-xs font-mono font-bold">@hostalsaveva</span>
+                    <span className="text-xs font-mono font-bold">{instagramHandle(site.contact.instagram)}</span>
                   </div>
                 </a>
               );
@@ -447,7 +451,7 @@ export default function Home() {
               <span>{language === 'es' ? 'Ver Disponibilidad & Calendario' : 'View Availability & Calendar'}</span>
             </Link>
             <a
-              href="https://wa.me/573332627268"
+              href={whatsapp()}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto border border-white/30 bg-white/10 hover:bg-white/25 text-white font-display font-bold px-7 py-3.5 rounded-xl text-sm transition-all text-center flex items-center justify-center gap-2"
