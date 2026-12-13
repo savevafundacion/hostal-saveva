@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
   // Allow access to remote image placeholder.
   images: {
     remotePatterns: [
+      // Photos SAVEVA uploads in Roomleo.
+      {
+        protocol: 'https',
+        hostname: 'roomleo-property-images.s3.us-east-2.amazonaws.com',
+        pathname: '/property-images/**',
+      },
       {
         protocol: 'https',
         hostname: 'picsum.photos',

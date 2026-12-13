@@ -7,7 +7,7 @@ import MainLayout from '@/components/MainLayout';
 import { Compass, MapPin, Calendar, Heart, ArrowUpRight, CheckCircle, Sparkles, Bike, MessageCircle } from 'lucide-react';
 
 export default function ExperienciasPage() {
-  const { t, language } = useApp();
+  const { t, language, site, whatsapp } = useApp();
 
   const scheduleEvents = [
     {
@@ -220,7 +220,7 @@ export default function ExperienciasPage() {
                 </p>
 
                 <a
-                  href={`https://wa.me/573332627268?text=${encodeURIComponent('¡Hola SAVEVA! 🐦 Quiero reservar el Tour de Bicicletas Eléctricas y los 3 Climas.')}`}
+                  href={whatsapp('¡Hola SAVEVA! 🐦 Quiero reservar el Tour de Bicicletas Eléctricas y los 3 Climas.')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center space-x-2 bg-saveva-orange hover:bg-saveva-orange/90 text-white font-display font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm transition-colors mt-2"
@@ -248,15 +248,53 @@ export default function ExperienciasPage() {
               <span>Agenda SAVEVA</span>
             </div>
             <h2 className="font-display font-black text-2xl sm:text-3xl text-saveva-blue dark:text-white mb-2">
-              {t('eventTitle', 'experiencias')}
+              {site.activities.length > 0
+                ? language === 'es' ? 'Actividades y ofertas' : 'Activities & offers'
+                : t('eventTitle', 'experiencias')}
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {language === 'es' ? 'Todos nuestros eventos están abiertos para los huéspedes del hostal.' : 'All weekly gatherings are fully open to all current guests.'}
-            </p>
+            {site.activities.length === 0 && (
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {language === 'es' ? 'Todos nuestros eventos están abiertos para los huéspedes del hostal.' : 'All weekly gatherings are fully open to all current guests.'}
+              </p>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {scheduleEvents.map((ev, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {site.activities.map((activity, idx) => (
+              <div
+                key={idx}
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col"
+              >
+                {activity.photo && (
+                  <div className="relative aspect-[4/3]">
+                    <Image src={activity.photo} alt={activity.title[language]} fill className="object-cover" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+                  </div>
+                )}
+                <div className="p-6 flex flex-col flex-1 gap-4">
+                  <h3 className="font-display font-black text-base text-saveva-blue dark:text-white">{activity.title[language]}</h3>
+                  {activity.text && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed whitespace-pre-line">{activity.text[language]}</p>
+                  )}
+                  <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    {activity.price && <span className="text-sm font-display font-bold text-saveva-green">{activity.price[language]}</span>}
+                    <a
+                      href={whatsapp(
+                        language === 'es'
+                          ? `¡Hola SAVEVA! 🐦 Quiero saber más sobre ${activity.title.es}.`
+                          : `Hi SAVEVA! 🐦 I'd like to know more about ${activity.title.en}.`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#1da851] transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                      {language === 'es' ? 'Preguntar por WhatsApp' : 'Ask on WhatsApp'}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {site.activities.length === 0 && scheduleEvents.map((ev, idx) => (
               <div
                 key={idx}
                 className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col justify-between"

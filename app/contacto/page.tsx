@@ -5,7 +5,8 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import MainLayout from '@/components/MainLayout';
-import { Mail, MapPin, Phone, Instagram, Send, MessageSquare, Sparkles } from 'lucide-react';
+import { Facebook, Mail, MapPin, MessageCircle, Phone, Instagram, Send, MessageSquare, Sparkles } from 'lucide-react';
+import { instagramHandle, separatePhone } from '@/lib/contact';
 
 // Leaflet depende de `window`, así que el mapa se carga solo en el cliente.
 const InteractiveMap = dynamic(() => import('@/components/InteractiveMap'), {
@@ -18,7 +19,8 @@ const InteractiveMap = dynamic(() => import('@/components/InteractiveMap'), {
 });
 
 export default function ContactoPage() {
-  const { t, language } = useApp();
+  const { t, language, site, whatsapp } = useApp();
+  const phone = separatePhone(site.contact);
 
   // State for contact form
   const [email, setEmail] = useState('');
@@ -36,8 +38,7 @@ export default function ContactoPage() {
       ? `¡Hola SAVEVA! 🐦 Tengo una consulta rápida:\n\n✉️ *Email:* ${email || 'No provisto'}\n💬 *Mensaje:* ${message}`
       : `Hi SAVEVA! 🐦 I have a quick inquiry:\n\n✉️ *Email:* ${email || 'Not provided'}\n💬 *Message:* ${message}`;
 
-    const phoneNumber = '573332627268';
-    window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(compiledText)}`, '_blank');
+    window.open(whatsapp(compiledText), '_blank');
     setStatus('');
   };
 
@@ -50,7 +51,7 @@ export default function ContactoPage() {
 
     const subject = encodeURIComponent('Consulta Web SAVEVA Hostal');
     const body = encodeURIComponent(`Hola SAVEVA!\n\nConsulta proveniente de: ${email}\n\nMensaje:\n${message}`);
-    window.open(`mailto:fundacion.saveva@gmail.com?subject=${subject}&body=${body}`, '_blank');
+    window.open(`mailto:${site.contact.email}?subject=${subject}&body=${body}`, '_blank');
     setStatus('');
   };
 
@@ -87,30 +88,49 @@ export default function ContactoPage() {
                   <span>Laureles Estadio, Medellín, Colombia</span>
                 </div>
                 
+                {phone && (
+                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="flex items-start space-x-3 text-slate-700 dark:text-slate-300 hover:text-saveva-orange transition-colors">
+                    <Phone className="w-5 h-5 text-saveva-blue dark:text-saveva-celeste shrink-0 mt-0.5" />
+                    <span className="font-mono font-bold">{phone}</span>
+                  </a>
+                )}
+
                 <a
-                  href="https://wa.me/573332627268"
+                  href={whatsapp()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start space-x-3 text-slate-700 dark:text-slate-300 hover:text-saveva-orange transition-colors"
                 >
-                  <Phone className="w-5 h-5 text-saveva-orange shrink-0 mt-0.5" />
-                  <span className="font-mono font-bold">+57 333 2627268</span>
+                  <MessageCircle className="w-5 h-5 text-saveva-orange shrink-0 mt-0.5" />
+                  <span className="font-mono font-bold">{site.contact.whatsapp}</span>
                 </a>
 
                 <div className="flex items-start space-x-3 text-slate-700 dark:text-slate-300">
                   <Mail className="w-5 h-5 text-saveva-celeste shrink-0 mt-0.5" />
-                  <span className="break-all">fundacion.saveva@gmail.com</span>
+                  <span className="break-all">{site.contact.email}</span>
                 </div>
 
                 <a
-                  href="https://instagram.com/hostalsaveva"
+                  href={site.contact.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start space-x-3 text-slate-700 dark:text-slate-300 hover:text-saveva-orange transition-colors"
                 >
                   <Instagram className="w-5 h-5 text-pink-500 shrink-0 mt-0.5" />
-                  <span>@hostalsaveva</span>
+                  <span>{instagramHandle(site.contact.instagram)}</span>
                 </a>
+
+                {site.contact.facebook && (
+                  <a
+                    href={site.contact.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start space-x-3 text-slate-700 dark:text-slate-300 hover:text-saveva-orange transition-colors"
+                  >
+                    <Facebook className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                    <span>Facebook</span>
+                  </a>
+                )}
               </div>
             </div>
 

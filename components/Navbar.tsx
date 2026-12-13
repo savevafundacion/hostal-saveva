@@ -11,7 +11,7 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const { language, setLanguage, theme, toggleTheme, t } = useApp();
+  const { language, setLanguage, theme, toggleTheme, t, whatsapp } = useApp();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,6 +28,7 @@ export default function Navbar() {
     { name: t('rooms', 'nav'), path: '/habitaciones' },
     { name: t('apartments', 'nav'), path: '/apartaestudios' },
     { name: t('experiences', 'nav'), path: '/experiencias' },
+    { name: t('gallery', 'nav'), path: '/galeria' },
     { name: t('about', 'nav'), path: '/nosotros' },
     { name: t('contact', 'nav'), path: '/contacto' },
   ];
@@ -222,7 +223,7 @@ export default function Navbar() {
 
             {/* WhatsApp Contact Link */}
             <a
-              href="https://wa.me/573332627268"
+              href={whatsapp()}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center space-x-2 w-full py-3.5 border border-white/20 bg-white/5 hover:bg-white/10 text-white rounded-xl text-sm font-bold transition-all focus:outline-none"

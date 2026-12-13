@@ -6,9 +6,8 @@ import { useApp } from '@/context/AppContext';
 
 export default function WhatsAppFloatingButton() {
   const pathname = usePathname();
-  const { language } = useApp();
+  const { language, whatsapp } = useApp();
   const getWhatsAppLink = () => {
-    const phoneNumber = '573332627268';
     let text = '';
 
     if (language === 'es') {
@@ -65,7 +64,7 @@ export default function WhatsAppFloatingButton() {
       }
     }
 
-    return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`;
+    return whatsapp(text);
   };
 
   return (

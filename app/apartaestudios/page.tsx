@@ -7,7 +7,6 @@ import { useApp } from '@/context/AppContext';
 import MainLayout from '@/components/MainLayout';
 import BookingSearchBar from '@/components/BookingSearchBar';
 import { MapPin, Trophy, Music, Users, Utensils, Bath, BedDouble, Check, MessageCircle, ArrowRight } from 'lucide-react';
-import { whatsappLink } from '@/lib/contact';
 
 const gallery = [
   { src: '/rooms/apartaestudios/estudio-camas-cocina.jpg', es: 'Camarotes, cocina y comedor', en: 'Bunks, kitchen and dining area' },
@@ -17,7 +16,7 @@ const gallery = [
 ];
 
 export default function ApartaestudiosPage() {
-  const { language } = useApp();
+  const { language, whatsapp } = useApp();
   const es = language === 'es';
 
   const groupQuoteText = es
@@ -84,7 +83,7 @@ export default function ApartaestudiosPage() {
           <BookingSearchBar defaultGuests={4} />
           <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-3">
             {es ? '¿Son más de 4, o no aparece disponible para tus fechas? ' : 'More than 4 of you, or not showing for your dates? '}
-            <a href={whatsappLink(groupQuoteText)} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1da851] underline underline-offset-2">
+            <a href={whatsapp(groupQuoteText)} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1da851] underline underline-offset-2">
               {es ? 'Escríbenos por WhatsApp' : 'Message us on WhatsApp'}
             </a>
             .
@@ -140,7 +139,7 @@ export default function ApartaestudiosPage() {
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
               <a
-                href={whatsappLink(groupQuoteText)}
+                href={whatsapp(groupQuoteText)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 flex items-center justify-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-[#25D366] hover:text-[#1da851] rounded-xl py-3 transition-colors"
